@@ -85,4 +85,5 @@ ProjectSettings/        Unity version and tags
 
 ## License and credits
 
-No license has been chosen for this project yet.
+- The code is released under the MIT license. See [`LICENSE`](LICENSE).
+- The images are not covered by that license. The pea shooter in `Assets/playerTowers/peaShooter/peaShooter.png` is Plants vs. Zombies 2 artwork owned by PopCap Games and Electronic Arts, and the sources of the projectile image and the character sprite sheet were not recorded.
