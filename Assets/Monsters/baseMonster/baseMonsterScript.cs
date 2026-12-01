@@ -1,27 +1,24 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Walks right at a constant speed. When a projectile hits it, both the monster and the
+/// projectile are destroyed.
+/// </summary>
 public class baseMonsterScript : MonoBehaviour
 {
-    // Start is called before the first frame update
-    float speed = .1F;
-    Rigidbody2D objectRigidBody;
+    [SerializeField] float speed = .1f;
+
     void Start()
     {
-        objectRigidBody=gameObject.GetComponent<Rigidbody2D>();
-        objectRigidBody.velocity=Vector2.right*speed;
+        GetComponent<Rigidbody2D>().velocity = Vector2.right * speed;
     }
 
-    // Update is called once per frame
-    void Update()
-    {   
-    }
-
-    private  void OnTriggerEnter2D(Collider2D other) {
-        if(other.gameObject.tag=="Projectile"){
-        Destroy(other.gameObject);
-        Destroy(this.gameObject);
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Projectile"))
+        {
+            Destroy(other.gameObject);
+            Destroy(gameObject);
         }
-    }    
+    }
 }

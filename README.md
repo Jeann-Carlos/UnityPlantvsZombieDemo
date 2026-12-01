@@ -1,57 +1,88 @@
-# UnityPlantVsZombiesDemo
-A basic Unity plants vs. zombies clone. It will only be used as a testing ground for technical utilities and not as an actual game. Currently the focus point of this game is to effectively implement a plant vs zombies clone using the Unity D.O.T.S formulation which is Unity's new high-performance, multithreaded Data-Oriented Technology.
+# Unity Lane Defense Prototype
 
-## Technical Capabilities
+A small 2D lane-defense prototype in Unity, inspired by Plants vs. Zombies. Monsters spawn in six lanes on the left of the screen and walk to the right, and a pea shooter on the right fires projectiles at them. I built it in January 2022 as a starting point for trying out performance techniques in Unity, such as object pooling and the Data-Oriented Technology Stack (DOTS).
 
-### D.O.T.S 
-Data-Oriented Technology Stack (DOTS) marks a significant paradigm shift in Unity's development architecture. DOTS offers a new approach to both engine operations and code/data structuring, emphasizing data-oriented design (DoD) over the traditional object-oriented programming (OOP) model typically used in Unity.
+![The prototype running in the Unity editor](https://user-images.githubusercontent.com/56929989/151655006-6bf82926-154f-4674-b874-19e312aa26c8.png)
 
-### Object Pool
-During gameplay, the methods Instantiate() and Destroy() are both beneficial and required in most cases, only a little amount of CPU time is required (for this set of actions).
-However, many seemingly little things can build up over time. This becomes a problem in games when a large number of objects are created and destroyed at the same time (like plant vs zombies).In resource-constrained settings, such as mobile devices and web builds, this behavior is crucial since the effect of the impact may be greater because of slower cpu, ram and sometimes hard drive speed. Object pooling is where you pre-instantiate all the objects you’ll need at any specific moment before gameplay — for instance, during a loading screen.
-![Screenshot 2022-01-28 163754](https://user-images.githubusercontent.com/56929989/151655006-6bf82926-154f-4674-b874-19e312aa26c8.png)
+## Features
 
-### Garbage Collection Optimization
-An essential aspect of maintaining performance in Unity games is optimizing garbage collection to prevent frame rate drops. Our Plant vs Zombies clone:
+- **Monster spawner**: every few seconds, a random monster type appears in a random lane at the left edge of the camera.
+- **Two monster types**: a base monster and a faster angry monster, each with a constant speed that can be changed in the Inspector.
+- **Pea shooter tower** that fires a projectile to the left every few seconds.
+- **Hits**: when a projectile touches a monster, both are destroyed.
+- **Cleanup**: anything that leaves the camera's bounds is destroyed, so off-screen projectiles and monsters do not pile up.
 
-Utilizes custom memory allocation to reduce the need for garbage collection.
-Employs an object pooling strategy to minimize heap instability and garbage production.
-Follows optimized scripting practices to avoid unnecessary allocations, particularly in frequently executed code.
-Future Implementations and Optimizations
-Advanced Object Pooling: Enhancing our object pooling system for a broader range of game elements.
-DOTS Conversion: Full adoption of DOTS for all suitable game systems to improve performance and maintainability.
-Job System and Burst Compiler: Integration with Unity's Job System and Burst Compiler for efficient multi-threading and computation.
-Installation
+## Tech stack
 
+- Unity 2020.3 LTS (2020.3.25f1) with the 2D packages
+- C# scripts on MonoBehaviour components
+- Unity 2D physics (Rigidbody2D, trigger colliders)
 
+## Getting started
 
-### To run this Unity project:
+1. Install Unity Hub and Unity **2020.3.25f1**, or a later 2020.3 LTS release.
+2. Clone the repository:
 
-Clone the repository to your local machine.
-Open the project with Unity Hub (make sure you have the latest Unity version installed).
-Load the main scene and hit the play button.
+   ```sh
+   git clone https://github.com/Jeann-Carlos/UnityPlantvsZombieDemo.git
+   ```
 
+3. In Unity Hub, choose **Open**, select the cloned folder, and let Unity import the assets.
+4. Open `Assets/Camera/SampleScene.unity` and press **Play**.
 
-### Contributing
+Unity regenerates the `Library` folder and any project settings that are not in the repository on the first import.
 
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are greatly appreciated.
+## Configuration
 
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag "enhancement".
-Don't forget to give the project a star! Thanks again!
+| Component | Field | Default | Meaning |
+| --- | --- | --- | --- |
+| `CreatureSpawn` (on the camera) | `waitTime` | 1 in the scene | Seconds between spawns. |
+| `peaShooterScript` | `shootWaitTime` | 3 | Seconds between shots. |
+| `peaShooterScript` | `peaShooterProjectile` | scene template | Projectile to copy for each shot. |
+| `baseMonsterScript` | `speed` | 0.1 | Walking speed. |
+| `angryBaseMonsterScript` | `speed` | 0.2 | Walking speed. |
+| `peaShooterProjectileScript` | `speed` | 10 | Projectile speed. |
 
-Fork the Project
-Create your Feature Branch (git checkout -b feature/AmazingFeature)
-Commit your Changes (git commit -m 'Add some AmazingFeature')
-Push to the Branch (git push origin feature/AmazingFeature)
-Open a Pull Request
+Projectiles must have the `Projectile` tag, which is defined in `ProjectSettings/TagManager.asset`.
 
+## How it works
 
-#### License
+1. The scene holds one copy of each monster and of the projectile, placed just above the visible area. At start, the spawner and the pea shooter hide these copies and use them only as templates.
+2. `CreatureSpawn` picks a template named in `MonsterList` and a lane, and creates an active copy at the left edge of the camera.
+3. Each monster sets its Rigidbody2D velocity to the right. Each projectile sets its velocity to the left.
+4. A monster's trigger collider destroys the monster and the projectile when a `Projectile` enters it.
+5. The camera has a trigger collider the size of the screen. `cameraBoundsScrips` destroys anything that leaves it.
 
-Distributed under the MIT License. See LICENSE for more information.
+| Script | Role |
+| --- | --- |
+| `Assets/Camera/CreatureSpawn.cs` | Spawns monsters on a timer. |
+| `Assets/Camera/cameraBoundsScrips.cs` | Destroys objects that leave the screen. |
+| `Assets/Monsters/MonsterList.cs` | Names of the monster templates. |
+| `Assets/Monsters/*/*Script.cs` | Monster movement and hits. |
+| `Assets/playerTowers/peaShooter/*.cs` | Tower firing and projectile movement. |
 
-#### Contact
+## Tests
 
-[ - @Linkedin- jeann.hernandez@upr.edu](https://www.linkedin.com/in/jeann-c/)
+There are no automated tests. To check the game, play the scene and confirm that monsters spawn in different lanes, projectiles destroy the monsters they hit, and objects that leave the screen are removed from the Hierarchy.
 
-Project Link: https://github.com/your_username/UnityPlantVsZombiesDemo
+## Planned work
+
+These were the goals for the prototype and are not implemented yet:
+
+- **Object pooling**: reuse monsters and projectiles instead of creating and destroying them, to reduce garbage collection.
+- **DOTS**: move movement and collisions to Entities, the Job System and the Burst compiler.
+
+## Project structure
+
+```
+Assets/Camera/          scene, spawner and camera bounds
+Assets/Monsters/        monster prefabs and scripts
+Assets/playerTowers/    pea shooter sprites and scripts
+Assets/Sprites/         character sprite
+Packages/               Unity package manifest
+ProjectSettings/        Unity version and tags
+```
+
+## License and credits
+
+No license has been chosen for this project yet.

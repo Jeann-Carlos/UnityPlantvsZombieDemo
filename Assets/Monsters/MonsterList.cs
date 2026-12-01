@@ -1,17 +1,8 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using System;
-using System.IO;
-namespace monsterList{
-public class MonsterList
+namespace monsterList
 {
-  public static String[] monsterList = {"baseMonster","angryBaseMonster"};
-  
-  public static void loadMonsterList(){
-    
-
-  } 
-
-}
+    /// <summary>Names of the monster templates in the scene that <c>CreatureSpawn</c> copies.</summary>
+    public static class MonsterList
+    {
+        public static readonly string[] monsterList = { "baseMonster", "angryBaseMonster" };
+    }
 }

@@ -1,19 +1,14 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Flies left at a constant speed. The camera bounds destroy it when it leaves the screen.
+/// </summary>
 public class peaShooterProjectileScript : MonoBehaviour
 {
-    float speed = 10;
-    Rigidbody2D objectRigidBody;
+    [SerializeField] float speed = 10;
+
     void Start()
     {
-        objectRigidBody=gameObject.GetComponent<Rigidbody2D>();
-        objectRigidBody.velocity=Vector2.left*speed;
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
+        GetComponent<Rigidbody2D>().velocity = Vector2.left * speed;
     }
 }

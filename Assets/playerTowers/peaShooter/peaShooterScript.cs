@@ -1,28 +1,40 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Fires a copy of <see cref="peaShooterProjectile"/> to the left every
+/// <see cref="shootWaitTime"/> seconds.
+/// </summary>
+/// <remarks>
+/// If the projectile is an object in the scene rather than a prefab, it is hidden at start and
+/// used only as a template.
+/// </remarks>
 public class peaShooterScript : MonoBehaviour
 {
-    int shootWaitTime=3;
     public GameObject peaShooterProjectile;
+    [SerializeField] float shootWaitTime = 3;
 
-    // Start is called before the first frame update
     void Start()
     {
-         StartCoroutine(shoot());
-    }
-
-    // Update is called once per frame
-
-    IEnumerator shoot(){
-        while(true){
-        Instantiate(peaShooterProjectile,new Vector3(this.gameObject.transform.position.x-.5f,this.gameObject.transform.position.y+.1f,0),new Quaternion (0,0,0,0));
-        yield return new WaitForSeconds(shootWaitTime);
+        if (peaShooterProjectile == null)
+        {
+            Debug.LogWarning("peaShooterScript: no projectile is assigned.", this);
+            return;
         }
+        if (peaShooterProjectile.scene.IsValid())
+            peaShooterProjectile.SetActive(false);
+        StartCoroutine(Shoot());
     }
-    void Update()
+
+    IEnumerator Shoot()
     {
-        
+        var wait = new WaitForSeconds(shootWaitTime);
+        while (true)
+        {
+            Vector3 position = new Vector3(transform.position.x - .5f, transform.position.y + .1f, 0);
+            GameObject projectile = Instantiate(peaShooterProjectile, position, Quaternion.identity);
+            projectile.SetActive(true);
+            yield return wait;
+        }
     }
 }

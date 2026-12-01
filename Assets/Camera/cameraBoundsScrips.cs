@@ -1,23 +1,13 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-
+/// <summary>
+/// Destroys anything that leaves the camera's trigger collider, such as projectiles and
+/// monsters that walked off screen.
+/// </summary>
 public class cameraBoundsScrips : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+    void OnTriggerExit2D(Collider2D other)
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-
-    private void OnTriggerExit2D(Collider2D other) {
         Destroy(other.gameObject);
     }
 }

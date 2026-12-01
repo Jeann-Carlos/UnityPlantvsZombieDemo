@@ -1,47 +1,58 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using System.Linq;
 using monsterList;
+
+/// <summary>
+/// Spawns a random monster in a random lane at the left edge of the camera every
+/// <see cref="waitTime"/> seconds.
+/// </summary>
+/// <remarks>
+/// The monsters in the scene named in <see cref="MonsterList"/> are templates. They are hidden
+/// at start, so they do not keep moving off screen, and each spawn is an active copy of one.
+/// </remarks>
 public class CreatureSpawn : MonoBehaviour
 {
-    public int waitTime=3;
-    System.Random rnd = new System.Random();
-    int randomInt;
-    int spawn;
-    int lane;
-    string monsterToSpawn;
-    List<GameObject> spawnedEntities= new List<GameObject>();
-    Collider2D cameraBorder;
+    const int Lanes = 6;
+
+    public int waitTime = 3;
     public float spawnOnX;
     public float spawnOnY;
 
-    
-    // Start is called before the first frame update
+    readonly List<GameObject> templates = new List<GameObject>();
 
     void Start()
     {
-      cameraBorder = this.GetComponent<Collider2D>();
-      spawnOnX = cameraBorder.bounds.center.x+.7f-cameraBorder.bounds.extents.x;
-      spawnOnY = cameraBorder.bounds.center.y+2-cameraBorder.bounds.extents.y;
-      StartCoroutine(spawnRandomUnit());
-    }
-    IEnumerator spawnRandomUnit(){
-      
-      while(true){
-       randomInt = rnd.Next();
-       lane = randomInt % 6; 
-       
-       monsterToSpawn = MonsterList.monsterList[rnd.Next() % MonsterList.monsterList.Length];
-       print(monsterToSpawn);
-       spawnedEntities.Add(Instantiate(GameObject.Find(monsterToSpawn),new Vector3(spawnOnX,spawnOnY+lane,0),new Quaternion(0,0,0,0)));    
-       yield return new WaitForSeconds(waitTime);
-      }
-    }
-    void Update()
-    {       
-    }   
-}
-   
-    
+        Bounds bounds = GetComponent<Collider2D>().bounds;
+        spawnOnX = bounds.center.x + .7f - bounds.extents.x;
+        spawnOnY = bounds.center.y + 2 - bounds.extents.y;
 
+        foreach (string monsterName in MonsterList.monsterList)
+        {
+            GameObject template = GameObject.Find(monsterName);
+            if (template == null)
+            {
+                Debug.LogWarning("CreatureSpawn: there is no active monster named " + monsterName + " in the scene.", this);
+                continue;
+            }
+            template.SetActive(false);
+            templates.Add(template);
+        }
+
+        if (templates.Count > 0)
+            StartCoroutine(SpawnRandomMonsters());
+    }
+
+    IEnumerator SpawnRandomMonsters()
+    {
+        var wait = new WaitForSeconds(waitTime);
+        while (true)
+        {
+            GameObject template = templates[Random.Range(0, templates.Count)];
+            int lane = Random.Range(0, Lanes);
+            GameObject monster = Instantiate(template, new Vector3(spawnOnX, spawnOnY + lane, 0), Quaternion.identity);
+            monster.SetActive(true);
+            yield return wait;
+        }
+    }
+}
